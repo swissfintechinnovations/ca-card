@@ -13,6 +13,6 @@ on:
 
 jobs:
   yaml-lint:
-    uses: swissfintechinnovations/.github/.github/workflows/reusable-lint-yaml-workflow.yaml@card-review
+    uses: swissfintechinnovations/.github/.github/workflows/reusable-lint-yaml-workflow.yaml@main
     with:
       filenames: ${{ github.event.inputs.filenames || '*.yaml src/**.yaml' }}
