@@ -19,4 +19,4 @@ properties:
     description: |
       Endpoint provided by the client (subscriber) where the server (publisher)
       can send asynchronous event notifications.
-    example: https://ttp.com/API/notifications/
+    example: https://swissfintechinnovations.ch/ca-card/notification-callback
