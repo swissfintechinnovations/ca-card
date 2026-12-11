@@ -396,7 +396,7 @@ paths:
               eventTypes:
                 - card-transaction:authorized
                 - card-transaction:authorizationUpdated
-              callbackUrl: /ttpAPI/notifications/order-placement/
+              callbackUrl: https://swissfintechinnovations.ch/ca-card/notification-callback
       responses:
         '204':
           description: Successfully updated (empty response).
@@ -969,7 +969,7 @@ components:
           description: |
             Endpoint provided by the client (subscriber) where the server (publisher)
             can send asynchronous event notifications.
-          example: https://ttp.com/API/notifications/
+          example: https://swissfintechinnovations.ch/ca-card/notification-callback
         id:
           type: string
           description: Unique and unambiguous identification (i.e. UUID) of the event subscription.
