@@ -22,6 +22,16 @@ tags:
     description: Operations for retrieving information about payment cards.
   - name: Transactions
     description: Operations for retrieving information about transactions and authorizations done with payment cards or tokens.
+  - name: Card-accounts
+    description: Operations for retrieving information about payment card accounts.
+  - name: Persons
+    description: Operations for retrieving information about persons related to one of the other entities, mainly cardholders.
+  - name: Statements
+    description: Operations for retrieving information about statements for a card account.
+  - name: Card-contracts
+    description: Operations for retrieving information about card contracts under which card accounts exist.
+  - name: Card-account-bundles
+    description: Operations for retrieving information about card account bundles as structure element for card accounts.
   - name: event subscriptions
     description: |
       Event subscription operations in the context of OAuth2 consent authentication. One subscription is bound to exactly
@@ -250,6 +260,388 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/TransactionDetails'
+        '400':
+          $ref: '#/components/responses/standard400'
+        '500':
+          $ref: '#/components/responses/standard500'
+  /card-accounts:
+    get:
+      summary: Provides a list of card accounts which match the provided query parameters
+      description: |
+        This operation enables the retrieval of a list of payment card accounts. Payment card accounts contain a list of cards and are
+        associated to a card contract.
+      operationId: listCardAccounts
+      tags:
+        - Card-accounts
+      parameters:
+        - $ref: '#/components/parameters/person_id'
+        - $ref: '#/components/parameters/card_account_bundle_id'
+        - $ref: '#/components/parameters/card_contract_id'
+        - $ref: '#/components/parameters/account_status'
+        - $ref: '#/components/parameters/account_product_code'
+        - $ref: '#/components/parameters/product_type'
+        - description: |
+            Retrieves all card accounts with an open bill amount greater than or equal to the specified amount.
+          $ref: '#/components/parameters/from_amount'
+        - description: |
+            Retrieves all card accounts with an open bill amount less than or equal to the specified amount.
+          $ref: '#/components/parameters/to_amount'
+        - $ref: '#/components/parameters/client'
+        - $ref: '#/components/parameters/correlation'
+        - $ref: '#/components/parameters/agent'
+        - $ref: '#/components/parameters/cursor'
+        - $ref: '#/components/parameters/limit'
+      responses:
+        '200':
+          description: |
+            Payment card accounts were found which match the query parameters. If no card accounts matched the parameters or access
+            rights are missing, an empty list is returned.
+          headers:
+            X-Correlation-ID:
+              $ref: '#/components/headers/X-Correlation-ID'
+            X-Next-Cursor:
+              $ref: '#/components/headers/X-Next-Cursor'
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                  - card-accounts
+                properties:
+                  card-accounts:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/CardAccountDetails'
+        '400':
+          $ref: '#/components/responses/standard400'
+        '500':
+          $ref: '#/components/responses/standard500'
+  /card-accounts/{cardAccountId}:
+    get:
+      summary: Provides a single card account which matches the id
+      description: |
+        This operation enables the retrieval of a single payment card account when the cardAccountId is already known.
+        The cardAccountId must be retrieved with the GET /card-accounts operation (or any other operation which return this identifer)
+        before or stored locally at the API consumer.
+      operationId: getCardAccount
+      tags:
+        - Card-accounts
+      parameters:
+        - $ref: '#/components/parameters/cardAccountId'
+        - $ref: '#/components/parameters/client'
+        - $ref: '#/components/parameters/correlation'
+        - $ref: '#/components/parameters/agent'
+      responses:
+        '200':
+          description: Single payment card account was found. If the cardAccountId was not found, a 400 is returned.
+          headers:
+            X-Correlation-ID:
+              $ref: '#/components/headers/X-Correlation-ID'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CardAccountDetails'
+        '400':
+          $ref: '#/components/responses/standard400'
+        '500':
+          $ref: '#/components/responses/standard500'
+  /persons:
+    get:
+      summary: Provides a list of persons which match the provided query parameters
+      description: |
+        This operation enables the retrieval of a list of persons related to cards, accounts, or contracts.
+      operationId: listPersons
+      tags:
+        - Persons
+      parameters:
+        - $ref: '#/components/parameters/client'
+        - $ref: '#/components/parameters/correlation'
+        - $ref: '#/components/parameters/agent'
+        - $ref: '#/components/parameters/cursor'
+        - $ref: '#/components/parameters/limit'
+      responses:
+        '200':
+          description: |
+            Persons were found which match the query parameters. If no persons matched the parameters or access rights are missing,
+            an empty list is returned.
+          headers:
+            X-Correlation-ID:
+              $ref: '#/components/headers/X-Correlation-ID'
+            X-Next-Cursor:
+              $ref: '#/components/headers/X-Next-Cursor'
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                  - persons
+                properties:
+                  persons:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/PersonDetails'
+        '400':
+          $ref: '#/components/responses/standard400'
+        '500':
+          $ref: '#/components/responses/standard500'
+  /persons/{personId}:
+    get:
+      summary: Provides a single person which matches the id
+      description: |
+        This operation enables the retrieval of a single person when the personId is already known.
+      operationId: getPerson
+      tags:
+        - Persons
+      parameters:
+        - $ref: '#/components/parameters/personId'
+        - $ref: '#/components/parameters/client'
+        - $ref: '#/components/parameters/correlation'
+        - $ref: '#/components/parameters/agent'
+      responses:
+        '200':
+          description: Single person was found. If the personId was not found, a 400 is returned.
+          headers:
+            X-Correlation-ID:
+              $ref: '#/components/headers/X-Correlation-ID'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PersonDetails'
+        '400':
+          $ref: '#/components/responses/standard400'
+        '500':
+          $ref: '#/components/responses/standard500'
+  /statements:
+    get:
+      summary: Provides a list of statements which match the provided query parameters
+      description: |
+        This operation enables the retrieval of a list of statements for a card account.
+      operationId: listStatements
+      tags:
+        - Statements
+      parameters:
+        - $ref: '#/components/parameters/card_account_id'
+        - description: |
+            Start date to filter statements. Only statements with a statement date equal or after the from_date are returned.
+          $ref: '#/components/parameters/from_date'
+        - description: |
+            End date to filter statements. Only statements with a statement date equal or before the to_date are returned.
+          $ref: '#/components/parameters/to_date'
+        - $ref: '#/components/parameters/client'
+        - $ref: '#/components/parameters/correlation'
+        - $ref: '#/components/parameters/agent'
+        - $ref: '#/components/parameters/cursor'
+        - $ref: '#/components/parameters/limit'
+      responses:
+        '200':
+          description: |
+            Statements were found which match the query parameters. If no statements matched the parameters or access rights are
+            missing, an empty list is returned.
+          headers:
+            X-Correlation-ID:
+              $ref: '#/components/headers/X-Correlation-ID'
+            X-Next-Cursor:
+              $ref: '#/components/headers/X-Next-Cursor'
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                  - statements
+                properties:
+                  statements:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/StatementDetails'
+        '400':
+          $ref: '#/components/responses/standard400'
+        '500':
+          $ref: '#/components/responses/standard500'
+  /statements/{statementId}:
+    get:
+      summary: Provides a single statement which matches the id
+      description: |
+        This operation enables the retrieval of a single statement when the statementId is already known.
+      operationId: getStatement
+      tags:
+        - Statements
+      parameters:
+        - $ref: '#/components/parameters/statementId'
+        - $ref: '#/components/parameters/client'
+        - $ref: '#/components/parameters/correlation'
+        - $ref: '#/components/parameters/agent'
+      responses:
+        '200':
+          description: Single statement was found. If the statementId was not found, a 400 is returned.
+          headers:
+            X-Correlation-ID:
+              $ref: '#/components/headers/X-Correlation-ID'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/StatementDetails'
+        '400':
+          $ref: '#/components/responses/standard400'
+        '500':
+          $ref: '#/components/responses/standard500'
+  /statements/{statementId}/document:
+    get:
+      summary: Provides a single statement which matches the id as pdf file
+      description: |
+        This operation enables the retrieval of a single statement as pdf file when the statementId is already known.
+      operationId: getStatementDocument
+      tags:
+        - Statements
+      parameters:
+        - $ref: '#/components/parameters/statementId'
+        - $ref: '#/components/parameters/client'
+        - $ref: '#/components/parameters/correlation'
+        - $ref: '#/components/parameters/agent'
+      responses:
+        '200':
+          description: Single statement was found. If the statementId was not found, a 400 is returned.
+          headers:
+            X-Correlation-ID:
+              $ref: '#/components/headers/X-Correlation-ID'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/StatementDocument'
+        '400':
+          $ref: '#/components/responses/standard400'
+        '500':
+          $ref: '#/components/responses/standard500'
+  /card-contracts:
+    get:
+      summary: Provides a list of card contracts which match the provided query parameters
+      description: |
+        This operation enables the retrieval of a list of card contracts under which card accounts exist.
+      operationId: listCardContracts
+      tags:
+        - Card-contracts
+      parameters:
+        - $ref: '#/components/parameters/person_id'
+        - $ref: '#/components/parameters/client'
+        - $ref: '#/components/parameters/correlation'
+        - $ref: '#/components/parameters/agent'
+        - $ref: '#/components/parameters/cursor'
+        - $ref: '#/components/parameters/limit'
+      responses:
+        '200':
+          description: |
+            Card contracts were found which match the query parameters. If no card contracts matched the parameters or access rights
+            are missing, an empty list is returned.
+          headers:
+            X-Correlation-ID:
+              $ref: '#/components/headers/X-Correlation-ID'
+            X-Next-Cursor:
+              $ref: '#/components/headers/X-Next-Cursor'
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                  - card-contracts
+                properties:
+                  card-contracts:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/CardContractDetails'
+        '400':
+          $ref: '#/components/responses/standard400'
+        '500':
+          $ref: '#/components/responses/standard500'
+  /card-contracts/{cardContractId}:
+    get:
+      summary: Provides a single card contract which matches the id
+      description: |
+        This operation enables the retrieval of a single card contract when the cardContractId is already known.
+      operationId: getCardContract
+      tags:
+        - Card-contracts
+      parameters:
+        - $ref: '#/components/parameters/cardContractId'
+        - $ref: '#/components/parameters/client'
+        - $ref: '#/components/parameters/correlation'
+        - $ref: '#/components/parameters/agent'
+      responses:
+        '200':
+          description: Single card contract was found. If the cardContractId was not found, a 400 is returned.
+          headers:
+            X-Correlation-ID:
+              $ref: '#/components/headers/X-Correlation-ID'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CardContractDetails'
+        '400':
+          $ref: '#/components/responses/standard400'
+        '500':
+          $ref: '#/components/responses/standard500'
+  /card-account-bundles:
+    get:
+      summary: Provides a list of card account bundles which match the provided query parameters
+      description: |
+        This operation enables the retrieval of a list of card account bundles as structure element for card accounts.
+      operationId: listCardAccountBundles
+      tags:
+        - Card-account-bundles
+      parameters:
+        - $ref: '#/components/parameters/card_account_bundle_parent'
+        - $ref: '#/components/parameters/card_contract_id'
+        - $ref: '#/components/parameters/client'
+        - $ref: '#/components/parameters/correlation'
+        - $ref: '#/components/parameters/agent'
+        - $ref: '#/components/parameters/cursor'
+        - $ref: '#/components/parameters/limit'
+      responses:
+        '200':
+          description: |
+            Card account bundles were found which match the query parameters. If no card account bundles matched the parameters or
+            access rights are missing, an empty list is returned.
+          headers:
+            X-Correlation-ID:
+              $ref: '#/components/headers/X-Correlation-ID'
+            X-Next-Cursor:
+              $ref: '#/components/headers/X-Next-Cursor'
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                  - card-account-bundles
+                properties:
+                  card-account-bundles:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/CardAccountBundleDetails'
+        '400':
+          $ref: '#/components/responses/standard400'
+        '500':
+          $ref: '#/components/responses/standard500'
+  /card-account-bundles/{cardAccountBundleId}:
+    get:
+      summary: Provides a single card account bundle which matches the id
+      description: |
+        This operation enables the retrieval of a single card account bundle when the cardAccountBundleId is already known.
+      operationId: getCardAccountBundle
+      tags:
+        - Card-account-bundles
+      parameters:
+        - $ref: '#/components/parameters/cardAccountBundleId'
+        - $ref: '#/components/parameters/client'
+        - $ref: '#/components/parameters/correlation'
+        - $ref: '#/components/parameters/agent'
+      responses:
+        '200':
+          description: Single card account bundle was found. If the cardAccountBundleId was not found, a 400 is returned.
+          headers:
+            X-Correlation-ID:
+              $ref: '#/components/headers/X-Correlation-ID'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CardAccountBundleDetails'
         '400':
           $ref: '#/components/responses/standard400'
         '500':
@@ -2613,6 +3005,14 @@ components:
       schema:
         type: string
       example: 7c5f40fc-1b29-4263-a2dd-e127a22a947
+    from_amount:
+      in: query
+      name: from_amount
+      description: |
+        Filters resources to return only those with an amount greater than or equal to the specified amount.
+      required: false
+      schema:
+        $ref: '#/components/schemas/Amount'
     from_date:
       in: query
       name: from_date
